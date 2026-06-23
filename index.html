@@ -1,0 +1,279 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رولت روسی</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:tahoma,sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#0f172a,#020617);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:white;
+    user-select:none;
+    overflow:hidden;
+}
+
+.container{
+    text-align:center;
+}
+
+h1{
+    margin-bottom:20px;
+}
+
+.revolver{
+    width:320px;
+    height:320px;
+    border-radius:50%;
+    position:relative;
+    background:#475569;
+    border:12px solid #cbd5e1;
+    margin:auto;
+    box-shadow:
+        inset 0 0 30px rgba(0,0,0,.5),
+        0 0 25px rgba(255,255,255,.1);
+}
+
+.center{
+    width:70px;
+    height:70px;
+    border-radius:50%;
+    background:#e2e8f0;
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    z-index:5;
+}
+
+.chamber{
+    width:55px;
+    height:55px;
+    border-radius:50%;
+    background:#111827;
+    position:absolute;
+    top:50%;
+    left:50%;
+    transition:.3s;
+}
+
+.current{
+    background:#22c55e !important;
+    box-shadow:
+        0 0 15px #22c55e,
+        0 0 35px #22c55e;
+}
+
+.fired{
+    background:#ef4444 !important;
+    box-shadow:0 0 15px #ef4444;
+}
+
+.dead{
+    animation:blink .4s infinite alternate;
+}
+
+@keyframes blink{
+    from{
+        box-shadow:0 0 10px #ef4444;
+    }
+    to{
+        box-shadow:0 0 40px #ef4444;
+    }
+}
+
+#status{
+    margin-top:25px;
+    font-size:1.2rem;
+    min-height:40px;
+}
+
+.info{
+    margin-top:10px;
+    color:#94a3b8;
+}
+
+button{
+    margin-top:20px;
+    padding:12px 25px;
+    border:none;
+    border-radius:25px;
+    background:#2563eb;
+    color:white;
+    cursor:pointer;
+    display:none;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>🔫 رولت روسی</h1>
+
+    <div class="revolver" id="revolver">
+        <div class="center"></div>
+    </div>
+
+    <div id="status">
+        برای شلیک روی صفحه لمس کنید
+    </div>
+
+    <div class="info">
+        🟢 سبز = شلیک بعدی | 🔴 قرمز = شلیک شده
+    </div>
+
+    <button id="restart">
+        شروع مجدد
+    </button>
+
+</div>
+
+<script>
+
+const revolver = document.getElementById("revolver");
+const statusBox = document.getElementById("status");
+const restartBtn = document.getElementById("restart");
+
+const TOTAL = 6;
+
+let chambers = [];
+let bulletIndex = 0;
+let currentIndex = 0;
+let gameOver = false;
+
+function createGame(){
+
+    document.querySelectorAll(".chamber").forEach(el=>{
+        el.remove();
+    });
+
+    chambers = [];
+
+    bulletIndex = Math.floor(Math.random() * TOTAL);
+
+    currentIndex = Math.floor(Math.random() * TOTAL);
+
+    gameOver = false;
+
+    for(let i=0;i<TOTAL;i++){
+
+        const chamber = document.createElement("div");
+
+        chamber.className = "chamber";
+
+        const angle = i * 60;
+        const radius = 115;
+
+        chamber.style.transform =
+        `translate(-50%,-50%)
+         rotate(${angle}deg)
+         translateY(-${radius}px)`;
+
+        revolver.appendChild(chamber);
+
+        chambers.push(chamber);
+    }
+
+    updateUI();
+
+    statusBox.innerHTML =
+        "برای شلیک روی صفحه لمس کنید";
+
+    statusBox.style.color = "#fff";
+
+    restartBtn.style.display = "none";
+}
+
+function updateUI(){
+
+    chambers.forEach(c=>{
+        c.classList.remove("current");
+    });
+
+    if(!gameOver){
+        chambers[currentIndex].classList.add("current");
+    }
+}
+
+function shoot(){
+
+    if(gameOver) return;
+
+    if(navigator.vibrate){
+        navigator.vibrate(40);
+    }
+
+    if(currentIndex === bulletIndex){
+
+        chambers[currentIndex].classList.remove("current");
+        chambers[currentIndex].classList.add("fired");
+        chambers[currentIndex].classList.add("dead");
+
+        statusBox.innerHTML =
+            "💥 گلوله شلیک شد! بازی تمام شد";
+
+        statusBox.style.color = "#ef4444";
+
+        gameOver = true;
+
+        restartBtn.style.display = "inline-block";
+
+        if(navigator.vibrate){
+            navigator.vibrate([150,100,150]);
+        }
+
+        return;
+    }
+
+    chambers[currentIndex].classList.remove("current");
+    chambers[currentIndex].classList.add("fired");
+
+    currentIndex++;
+
+    if(currentIndex >= TOTAL){
+        currentIndex = 0;
+    }
+
+    updateUI();
+
+    statusBox.innerHTML =
+        "🔫 کلیک خالی... دوباره لمس کنید";
+
+    statusBox.style.color = "#22c55e";
+}
+
+document.addEventListener("pointerdown", function(e){
+
+    if(e.target.id === "restart"){
+        return;
+    }
+
+    shoot();
+});
+
+restartBtn.addEventListener("click", function(e){
+
+    e.stopPropagation();
+
+    createGame();
+});
+
+createGame();
+
+</script>
+
+</body>
+</html>
